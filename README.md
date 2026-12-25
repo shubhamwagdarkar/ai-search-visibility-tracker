@@ -8,7 +8,7 @@ Brands optimized for Google for 20 years. Now buyers are asking AI assistants wh
 
 ## Screenshot
 
-> _Dashboard: mention rate by engine + share of voice chart + top cited domains_
+> _Screenshot coming after the first real run: mention rate by engine, share of voice chart, top cited domains._
 
 ## How it works
 
@@ -26,13 +26,7 @@ The app never calls AI engines directly. It creates a run record and hands it to
 
 ## Before-and-after experiment
 
-| Engine | Baseline | After FAQ page | Change |
-|--------|----------|---------------|--------|
-| OpenAI | 48% | 61% | +13pp |
-| Perplexity | 72% | 79% | +7pp |
-| Gemini | 55% | 68% | +13pp |
-
-Publishing a detailed FAQ page increased mention rate across all three engines within two weeks.
+Results pending. The first real experiment (a baseline run, then a run after a content change) will be published here with its dates, sample sizes and raw numbers.
 
 ## What was hard
 

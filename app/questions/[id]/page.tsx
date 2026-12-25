@@ -44,7 +44,7 @@ export default async function QuestionDetailPage({
     ])
   )
 
-  const entities = [...new Set(responseList.flatMap((r) => r.mentions.map((m) => m.entity)))]
+  const entities = Array.from(new Set(responseList.flatMap((r) => r.mentions.map((m) => m.entity))))
 
   const ENGINE_LABELS: Record<string, string> = {
     openai: 'OpenAI',
