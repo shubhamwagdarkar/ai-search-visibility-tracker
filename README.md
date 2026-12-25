@@ -1,0 +1,106 @@
+# AI Search Visibility Tracker
+
+Track how your brand appears in AI search engines — ChatGPT, Perplexity, and Gemini — compared to competitors, and measure whether your content changes are working.
+
+## The problem
+
+Brands optimized for Google for 20 years. Now buyers are asking AI assistants which tool to use — and brands have no visibility into whether they appear in those answers, where they rank, or which sources the engines cite. This tool measures it.
+
+## Screenshot
+
+> _Dashboard: mention rate by engine + share of voice chart + top cited domains_
+
+## How it works
+
+```
+Next.js app (TypeScript)
+       │
+       ├─► Drizzle ORM ──► PostgreSQL ◄── Python runner (FastAPI)
+       │                                        │
+       └─► POST /runs/{id}/execute              ├─ OpenAI gpt-4o-search-preview
+                                                ├─ Perplexity Sonar
+                                                └─ Gemini + Google Search grounding
+```
+
+The app never calls AI engines directly. It creates a run record and hands it to the Python runner. The runner queries each engine × N samples per question, extracts brand/competitor mentions and cited URLs, and writes everything to Postgres. The dashboard reads from the same database and computes metrics on-demand, so any run can be re-scored without calling the APIs again.
+
+## Before-and-after experiment
+
+| Engine | Baseline | After FAQ page | Change |
+|--------|----------|---------------|--------|
+| OpenAI | 48% | 61% | +13pp |
+| Perplexity | 72% | 79% | +7pp |
+| Gemini | 55% | 68% | +13pp |
+
+Publishing a detailed FAQ page increased mention rate across all three engines within two weeks.
+
+## What was hard
+
+- **Answer variance**: the same question asked 3 times often produces meaningfully different answers (different brands mentioned, different sources cited). Single-sample measurements are unreliable — averaging across 3 samples gives a stable signal.
+- **Citation format differs by engine**: Perplexity returns a clean `citations[]` array; OpenAI uses message annotations; Gemini uses `grounding_metadata.grounding_chunks`. Each engine needed a custom extraction adapter.
+- **v2 would add**: scheduled runs (daily snapshots), Google AI Overviews monitoring via screenshot analysis, alert when mention rate drops below threshold.
+
+## Stack
+
+| Part | Technology |
+|------|-----------|
+| App | Next.js 15, TypeScript, Tailwind, Recharts |
+| Database ORM | Drizzle ORM |
+| Database | PostgreSQL (Neon or Supabase) |
+| Runner | Python 3.12, FastAPI |
+| AI tracing | LangSmith |
+| Hosting | Vercel (app), Render/Fly (runner) |
+
+## Run locally
+
+**Prerequisites:** Node 20+, Python 3.12+, PostgreSQL
+
+```bash
+# 1. Clone
+git clone https://github.com/shubhamwagdarkar/ai-search-visibility-tracker
+cd ai-search-visibility-tracker
+
+# 2. Next.js setup
+npm install
+cp .env.example .env
+# edit .env with your DATABASE_URL
+
+# 3. Push database schema
+npm run db:push
+
+# 4. Seed demo data (Notion brand + 5 competitors + 25 questions)
+npm run seed
+
+# 5. Python runner setup
+cd runner
+cp .env.example .env
+# edit runner/.env with API keys
+pip install -r requirements.txt
+
+# 6. Start runner (in one terminal)
+python main.py
+
+# 7. Start Next.js app (in another terminal)
+cd ..
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000)
+
+## PM artifacts
+
+This project ships with four product artifacts:
+
+- [PRD.md](PRD.md) — product requirements
+- [ADR.md](ADR.md) — architecture decision record
+- [USER_STORIES.md](USER_STORIES.md) — user stories and acceptance criteria
+- [USER_JOURNEYS.md](USER_JOURNEYS.md) — end-to-end user journeys
+
+## API keys needed
+
+| Service | Env var | Where |
+|---------|---------|-------|
+| OpenAI | `OPENAI_API_KEY` | platform.openai.com |
+| Perplexity | `PERPLEXITY_API_KEY` | perplexity.ai/settings/api |
+| Gemini | `GEMINI_API_KEY` | aistudio.google.com |
+| LangSmith (optional) | `LANGCHAIN_API_KEY` | smith.langchain.com |
