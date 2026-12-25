@@ -1,4 +1,9 @@
 const RUNNER_URL = process.env.RUNNER_URL ?? 'http://localhost:8000'
+const RUNNER_TOKEN = process.env.RUNNER_TOKEN ?? ''
+
+function authHeaders(): Record<string, string> {
+  return RUNNER_TOKEN ? { Authorization: `Bearer ${RUNNER_TOKEN}` } : {}
+}
 
 export interface StartRunPayload {
   engines: string[]
@@ -13,7 +18,7 @@ export interface RunnerStatus {
 export async function startRun(runId: number, payload: StartRunPayload): Promise<void> {
   const res = await fetch(`${RUNNER_URL}/runs/${runId}/execute`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
@@ -23,7 +28,7 @@ export async function startRun(runId: number, payload: StartRunPayload): Promise
 }
 
 export async function getRunnerStatus(runId: number): Promise<RunnerStatus> {
-  const res = await fetch(`${RUNNER_URL}/runs/${runId}/status`)
+  const res = await fetch(`${RUNNER_URL}/runs/${runId}/status`, { headers: authHeaders() })
   if (!res.ok) throw new Error(`Runner status error: ${res.status}`)
   return res.json()
 }

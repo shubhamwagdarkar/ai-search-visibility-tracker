@@ -30,3 +30,7 @@ EXPLAINER.md
 .DS_Store
 *.log
 drizzle/
+
+# Build artifacts
+*.tsbuildinfo
+next-env.d.ts
