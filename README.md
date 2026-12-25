@@ -81,6 +81,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000)
 
+After each run, the runner terminal prints a line per engine with how many calls succeeded and failed. A run where every call fails is marked `error` instead of `done`; check API keys, credit and model names.
+
 ## PM artifacts
 
 This project ships with four product artifacts:

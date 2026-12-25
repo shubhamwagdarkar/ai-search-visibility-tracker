@@ -41,6 +41,9 @@ async def execute_run(
         if not engine_instances:
             raise RuntimeError("No engines could be initialized. Check API keys.")
 
+        ok = {name: 0 for name in engine_instances}
+        failed = {name: 0 for name in engine_instances}
+
         for prompt in prompts:
             for engine_name, engine in engine_instances.items():
                 for sample_no in range(1, samples_per_question + 1):
@@ -62,11 +65,24 @@ async def execute_run(
                         for citation in extract_citations(result.citations):
                             db.insert_citation(response_id=response_id, citation=citation)
 
+                        ok[engine_name] += 1
+
                     except Exception as e:
+                        failed[engine_name] += 1
                         print(
                             f"[runner] prompt={prompt['id']} engine={engine_name} "
                             f"sample={sample_no} error: {e}"
                         )
+
+        for name in engine_instances:
+            print(f"[runner] run={run_id} engine={name} ok={ok[name]} failed={failed[name]}")
+
+        if sum(ok.values()) == 0:
+            raise RuntimeError("Every engine call failed. Check API keys, credit and model names.")
+
+        dead = [name for name in engine_instances if ok[name] == 0]
+        if dead:
+            print(f"[runner] WARNING run={run_id}: no successful answers from {', '.join(dead)}")
 
         db.update_run_status(run_id, "done")
 
