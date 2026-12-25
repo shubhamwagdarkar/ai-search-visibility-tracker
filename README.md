@@ -83,6 +83,14 @@ Open [http://localhost:3000](http://localhost:3000)
 
 After each run, the runner terminal prints a line per engine with how many calls succeeded and failed. A run where every call fails is marked `error` instead of `done`; check API keys, credit and model names.
 
+## Security
+
+- API keys live only in `runner/.env`, which git ignores. Never commit a real `.env`.
+- Set `APP_PASSWORD` before deploying the app: every page and API route then needs a login, so strangers cannot start runs that spend your API credit.
+- Set the same `RUNNER_TOKEN` in both `.env` files and `REQUIRE_RUNNER_TOKEN=true` on a deployed runner, so it only accepts runs from your app.
+- The runner listens on 127.0.0.1 by default; hosting platforms set `RUNNER_HOST=0.0.0.0` and `PORT`.
+- CI type-checks, runs the tests and fails on high-severity advisories in production dependencies.
+
 ## PM artifacts
 
 This project ships with four product artifacts:
