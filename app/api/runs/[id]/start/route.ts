@@ -15,8 +15,12 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   try {
     await startRun(runId, { engines, samples_per_question: run.samplesPerQuestion })
   } catch (err) {
+    // Don't leave the run stuck as "pending" when the runner never received it.
+    await db.update(runs).set({ status: 'error' }).where(eq(runs.id, runId))
     return NextResponse.json(
-      { error: `Could not reach runner: ${(err as Error).message}` },
+      {
+        error: `Could not reach the runner (${(err as Error).message}). Start it with: docker compose up -d db runner`,
+      },
       { status: 502 }
     )
   }
