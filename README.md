@@ -83,6 +83,16 @@ Open [http://localhost:3000](http://localhost:3000)
 
 After each run, the runner terminal prints a line per engine with how many calls succeeded and failed. A run where every call fails is marked `error` instead of `done`; check API keys, credit and model names.
 
+## Run an experiment on GitHub Actions
+
+No local setup needed. Add `OPENAI_API_KEY`, `PERPLEXITY_API_KEY` and `GEMINI_API_KEY` as repository secrets (Settings → Secrets and variables → Actions), then start the **Visibility run** workflow from the Actions tab, or:
+
+```bash
+gh workflow run visibility-run.yml -f label=baseline -f samples=3
+```
+
+Each run seeds a database, queries every engine and publishes mention rate, share of voice and top cited domains on the run page, plus a downloadable artifact with the metrics JSON and every raw answer as CSV. Add a `DATABASE_URL` secret pointing at a persistent Postgres (such as Neon) to keep runs for the dashboard's experiment comparison. The same script runs locally: `python runner/scripts/headless_run.py --label baseline`.
+
 ## Security
 
 - API keys live only in `runner/.env`, which git ignores. Never commit a real `.env`.

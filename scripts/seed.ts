@@ -24,7 +24,7 @@ async function seed() {
   ])
 
   await db.insert(prompts).values([
-    { brandId: brand.id, text: 'What is the best note-taking app for students in 2025?', tag: 'recommendation' },
+    { brandId: brand.id, text: 'What is the best note-taking app for students?', tag: 'recommendation' },
     { brandId: brand.id, text: 'Best note-taking app for remote teams?', tag: 'recommendation' },
     { brandId: brand.id, text: 'Notion vs Obsidian: which is better for personal use?', tag: 'comparison' },
     { brandId: brand.id, text: 'What is the best app for personal knowledge management?', tag: 'recommendation' },
