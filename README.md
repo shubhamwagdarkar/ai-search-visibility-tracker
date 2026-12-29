@@ -8,7 +8,7 @@ Brands optimized for Google for 20 years. Now buyers are asking AI assistants wh
 
 ## Screenshot
 
-> _Screenshot coming after the first real run: mention rate by engine, share of voice chart, top cited domains._
+![Dashboard showing the Dec 29, 2026 baseline: mention rate by engine, share of voice and top cited domains](docs/screenshots/dashboard-baseline.png)
 
 ## How it works
 
