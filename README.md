@@ -17,8 +17,8 @@ Next.js app (TypeScript)
        │
        ├─► Drizzle ORM ──► PostgreSQL ◄── Python runner (FastAPI)
        │                                        │
-       └─► POST /runs/{id}/execute              ├─ OpenAI gpt-4o-search-preview
-                                                ├─ Perplexity Sonar
+       └─► POST /runs/{id}/execute              ├─ OpenAI Responses API + web_search
+                                                ├─ Perplexity Agent API
                                                 └─ Gemini + Google Search grounding
 ```
 
