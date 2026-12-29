@@ -3,6 +3,9 @@
 #   docker compose run --rm experiment --label smoke-test --samples 1
 #   docker compose run --rm experiment --label baseline --samples 3
 #
+# For the dashboard's "Start Run" button, keep the runner up in the background:
+#   docker compose up -d db runner
+#
 # Results land in ./results. Postgres keeps every run in a local Docker volume and is
 # published on 127.0.0.1:5432, so `npm run dev` can show the dashboard with
 # DATABASE_URL=postgresql://tracker:tracker@localhost:5432/ai_visibility
@@ -36,6 +39,24 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.experiment
+    working_dir: /app/runner
+    entrypoint: ["python", "main.py"]
+    env_file: runner/.env
+    environment:
+      DATABASE_URL: postgresql://tracker:tracker@db:5432/ai_visibility
+      RUNNER_HOST: 0.0.0.0
+      PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:

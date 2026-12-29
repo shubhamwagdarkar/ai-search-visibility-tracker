@@ -123,7 +123,9 @@ docker compose run --rm experiment --label smoke-test --samples 1
 docker compose run --rm experiment --label baseline --samples 3
 ```
 
-Results (metrics JSON, every raw answer as CSV, and a summary table) land in `./results`. Postgres keeps every run in a local Docker volume and listens on `127.0.0.1:5432`, so the dashboard can show them: set `DATABASE_URL=postgresql://tracker:tracker@localhost:5432/ai_visibility` in `.env` and run `npm run dev`.
+Results (metrics JSON, every raw answer as CSV, and a summary table) land in `./results`. Add `--brand "Your Brand"` to run a brand you created on the Setup page.
+
+To start runs from the dashboard instead, keep the database and runner up in the background with `docker compose up -d db runner`, then use the Run page. `docker compose stop` shuts them down. Postgres keeps every run in a local Docker volume and listens on `127.0.0.1:5432`, so the dashboard can show them: set `DATABASE_URL=postgresql://tracker:tracker@localhost:5432/ai_visibility` in `.env` and run `npm run dev`.
 
 ## Run an experiment on GitHub Actions
 
