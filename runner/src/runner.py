@@ -12,6 +12,17 @@ import re as _re
 
 LAST_RUN_STATS: dict = {}
 
+
+def parse_aliases(raw) -> list[str]:
+    """Aliases are stored as a JSON array of strings (or NULL)."""
+    if not raw:
+        return []
+    try:
+        value = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        return []
+    return [str(a) for a in value if str(a).strip()] if isinstance(value, list) else []
+
 _SECRET = _re.compile(r"(sk-[A-Za-z0-9_-]{8,}|pplx-[A-Za-z0-9]{8,}|AIza[0-9A-Za-z_-]{8,}|lsv2_[A-Za-z0-9_]{8,}|key=[^&\s]+)")
 
 
@@ -75,7 +86,9 @@ async def execute_run(
         competitors = db.get_competitors(brand["id"])
         prompts = db.get_prompts(brand["id"])
 
-        entities = [brand["name"]] + [c["name"] for c in competitors]
+        entities = [(brand["name"], parse_aliases(brand.get("aliases")))] + [
+            (c["name"], parse_aliases(c.get("aliases"))) for c in competitors
+        ]
 
         engine_instances = {
             name: instance

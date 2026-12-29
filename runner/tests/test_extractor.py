@@ -145,3 +145,25 @@ def test_domain_keeps_leading_w_letters():
 
     domains = [c.domain for c in extract_citations(["https://www.wired.com/story", "https://wikipedia.org/x", "https://www.notion.so/a"])]
     assert domains == ["wired.com", "wikipedia.org", "notion.so"]
+
+
+def test_aliases_are_case_sensitive_and_recorded_under_the_name():
+    from src.extractor import extract_mentions
+
+    text = "Teams resolve incidents fast. Resolve (resolve.io) automates IT. ServiceNow too."
+    entities = [("Resolve Systems", ["Resolve", "resolve.io"]), ("ServiceNow", [])]
+    found = {m.entity: m.first_position for m in extract_mentions(text, entities)}
+    assert set(found) == {"Resolve Systems", "ServiceNow"}
+    assert found["Resolve Systems"] == text.index("Resolve (")
+
+
+def test_lowercase_common_word_alone_is_not_a_mention():
+    from src.extractor import extract_mentions
+
+    assert extract_mentions("Use runbooks to resolve outages.", [("Resolve Systems", ["Resolve"])]) == []
+
+
+def test_plain_string_entities_still_work():
+    from src.extractor import extract_mentions
+
+    assert [m.entity for m in extract_mentions("I like notion and Obsidian", ["Notion", "Obsidian"])] == ["Notion", "Obsidian"]
