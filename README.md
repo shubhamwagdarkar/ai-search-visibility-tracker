@@ -30,7 +30,7 @@ Demo brand **Notion** against 5 note-taking competitors, 25 buyer questions, 3 e
 
 | Engine | Answers mentioning Notion |
 | --- | --- |
-| Gemini (2.5/3 Flash + Google Search) | 89.3% |
+| Gemini (gemini-3.5-flash + Google Search) | 89.3% |
 | OpenAI (gpt-5.4-mini + web search) | 72.0% |
 | Perplexity (Agent API, fast) | 60.0% |
 
