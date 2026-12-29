@@ -138,3 +138,10 @@ class TestExtractCitations:
     def test_citation_result_type(self):
         results = extract_citations(["https://notion.so"])
         assert isinstance(results[0], CitationResult)
+
+
+def test_domain_keeps_leading_w_letters():
+    from src.extractor import extract_citations
+
+    domains = [c.domain for c in extract_citations(["https://www.wired.com/story", "https://wikipedia.org/x", "https://www.notion.so/a"])]
+    assert domains == ["wired.com", "wikipedia.org", "notion.so"]
