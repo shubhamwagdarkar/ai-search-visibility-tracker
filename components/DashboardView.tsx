@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import type { DashboardData } from '@/lib/types'
 
@@ -28,14 +29,36 @@ export default function DashboardView({
   allRuns: Run[]
   initialRunId?: number
 }) {
+  const router = useRouter()
   const [brandId, setBrandId] = useState(initialBrandId)
   const [runId, setRunId] = useState(initialRunId)
+
+  // The run list comes from the server for one brand. When the brand changes, reload the page
+  // for that brand so the run list (and default run) belong to it, instead of keeping a run
+  // from the previous brand.
+  useEffect(() => {
+    setBrandId(initialBrandId)
+    setRunId(initialRunId)
+  }, [initialBrandId, initialRunId])
+
+  function selectBrand(id: number) {
+    setData(null)
+    setBrandId(id)
+    setRunId(undefined)
+    router.push(`/dashboard?brandId=${id}`)
+  }
+
+  function selectRun(id: number) {
+    setRunId(id)
+    router.replace(`/dashboard?brandId=${brandId}&runId=${id}`)
+  }
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!brandId) return
+    if (runId && !allRuns.some((r) => r.id === runId)) return
     setLoading(true)
     setError('')
     const url = `/api/dashboard/${brandId}${runId ? `?runId=${runId}` : ''}`
@@ -44,7 +67,7 @@ export default function DashboardView({
       .then(setData)
       .catch((e) => setError(String(e)))
       .finally(() => setLoading(false))
-  }, [brandId, runId])
+  }, [brandId, runId, allRuns])
 
   return (
     <div className="space-y-6">
@@ -52,7 +75,7 @@ export default function DashboardView({
       <div className="flex gap-4">
         <select
           value={brandId}
-          onChange={(e) => setBrandId(parseInt(e.target.value))}
+          onChange={(e) => selectBrand(parseInt(e.target.value))}
           className="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
         >
           {allBrands.map((b) => (
@@ -63,9 +86,10 @@ export default function DashboardView({
         </select>
         <select
           value={runId}
-          onChange={(e) => setRunId(parseInt(e.target.value))}
+          onChange={(e) => selectRun(parseInt(e.target.value))}
           className="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none"
         >
+          {allRuns.length === 0 && <option value="">No completed runs</option>}
           {allRuns.map((r) => (
             <option key={r.id} value={r.id}>
               {r.label}

@@ -25,7 +25,11 @@ export async function GET(
   // Find the target run
   let run
   if (runIdParam) {
-    run = await db.query.runs.findFirst({ where: eq(runs.id, parseInt(runIdParam)) })
+    // Only accept a run that belongs to this brand; a run from another brand would score
+    // this brand's names against the wrong answers and show zeros.
+    run = await db.query.runs.findFirst({
+      where: and(eq(runs.id, parseInt(runIdParam)), eq(runs.brandId, brandIdNum)),
+    })
   } else {
     run = await db.query.runs.findFirst({
       where: and(eq(runs.brandId, brandIdNum), eq(runs.status, 'done')),
