@@ -25,6 +25,33 @@ def _safe_error(e: Exception) -> str:
     return _SECRET.sub("[redacted]", text)[:500]
 
 
+RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+MAX_ATTEMPTS = int(__import__("os").getenv("ENGINE_MAX_ATTEMPTS", "5"))
+BASE_DELAY_S = float(__import__("os").getenv("ENGINE_RETRY_BASE_SECONDS", "2"))
+
+
+def _status_code(e: Exception) -> int | None:
+    """Best-effort HTTP status from OpenAI, httpx and google-genai errors."""
+    for attr in ("status_code", "code"):
+        value = getattr(e, attr, None)
+        if isinstance(value, int):
+            return value
+    response = getattr(e, "response", None)
+    value = getattr(response, "status_code", None)
+    return value if isinstance(value, int) else None
+
+
+async def query_with_retry(engine, question: str, sleep=asyncio.sleep):
+    """Call engine.query, backing off on rate limits and transient server errors (2s, 4s, 8s, 16s)."""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            return await engine.query(question)
+        except Exception as e:
+            if _status_code(e) not in RETRYABLE_STATUS or attempt == MAX_ATTEMPTS:
+                raise
+            await sleep(BASE_DELAY_S * 2 ** (attempt - 1))
+
+
 @traceable(name="execute_visibility_run")
 async def execute_run(
     run_id: int,
@@ -67,7 +94,7 @@ async def execute_run(
             for engine_name, engine in engine_instances.items():
                 for sample_no in range(1, samples_per_question + 1):
                     try:
-                        result = await engine.query(prompt["text"])
+                        result = await query_with_retry(engine, prompt["text"])
 
                         response_id = db.insert_response(
                             run_id=run_id,
