@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+results
+**/__pycache__
+**/.pytest_cache
+.env
+runner/.env
+*.tsbuildinfo
