@@ -1,4 +1,5 @@
 import os
+import re
 import time
 
 from google import genai
@@ -10,6 +11,19 @@ from .base import BaseEngine, EngineResponse
 # Grounding with Google Search needs the google-genai SDK and the `google_search` tool.
 # The older google-generativeai SDK and `google_search_retrieval` are rejected by Gemini 2.0+.
 DEFAULT_MODEL = "gemini-3.5-flash"
+
+
+_REDIRECT_HOST = "vertexaisearch.cloud.google.com"
+_DOMAIN = re.compile(r"^(?:[a-z0-9-]+\.)+[a-z]{2,}$", re.IGNORECASE)
+
+
+def source_url(uri: str | None, title: str | None) -> str | None:
+    """Gemini grounding returns Google redirect links; the source site is in the chunk title."""
+    if not uri:
+        return None
+    if _REDIRECT_HOST in uri and title and _DOMAIN.match(title.strip()):
+        return f"https://{title.strip().lower()}/"
+    return uri
 
 
 class GeminiEngine(BaseEngine):
@@ -40,8 +54,8 @@ class GeminiEngine(BaseEngine):
         grounding = getattr(candidate, "grounding_metadata", None) if candidate else None
         for chunk in (getattr(grounding, "grounding_chunks", None) or []):
             web = getattr(chunk, "web", None)
-            uri = getattr(web, "uri", None) if web else None
-            if uri:
-                citations.append(uri)
+            url = source_url(getattr(web, "uri", None), getattr(web, "title", None)) if web else None
+            if url and url not in citations:
+                citations.append(url)
 
         return EngineResponse(answer_text=answer_text, citations=citations, latency_ms=latency_ms)
