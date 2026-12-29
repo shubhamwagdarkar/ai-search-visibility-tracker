@@ -12,6 +12,7 @@ export const brands = pgTable('brands', {
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 255 }).notNull(),
   domain: varchar('domain', { length: 255 }).notNull(),
+  aliases: text('aliases'), // JSON array of other names, matched case-sensitively
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
@@ -22,6 +23,7 @@ export const competitors = pgTable('competitors', {
     .notNull(),
   name: varchar('name', { length: 255 }).notNull(),
   domain: varchar('domain', { length: 255 }).notNull(),
+  aliases: text('aliases'), // JSON array of other names, matched case-sensitively
 })
 
 export const prompts = pgTable('prompts', {

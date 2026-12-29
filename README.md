@@ -127,6 +127,22 @@ Results (metrics JSON, every raw answer as CSV, and a summary table) land in `./
 
 To start runs from the dashboard instead, keep the database and runner up in the background with `docker compose up -d db runner`, then use the Run page. `docker compose stop` shuts them down. Postgres keeps every run in a local Docker volume and listens on `127.0.0.1:5432`, so the dashboard can show them: set `DATABASE_URL=postgresql://tracker:tracker@localhost:5432/ai_visibility` in `.env` and run `npm run dev`.
 
+## Brand aliases and re-scoring
+
+AI answers often use another name for a brand ("Notion AI", "notion.so"). Aliases count those as mentions of the brand. Aliases match case-sensitively, so an alias that is also an ordinary word (say "Acme") is not counted in lower case ("the acme of design"). The brand name itself still matches in any case. Re-scoring uses the stored answers, so it makes no API calls.
+
+```bash
+# Preview: per-alias match counts with example snippets, and mention rates before -> after
+docker compose run --rm --build --entrypoint python experiment runner/scripts/aliases.py \
+  --brand "Notion" --alias "Notion=Notion AI,notion.so"
+
+# Save the aliases, re-score every run for the brand, and use them in future runs
+docker compose run --rm --entrypoint python experiment runner/scripts/aliases.py \
+  --brand "Notion" --alias "Notion=Notion AI,notion.so" --apply
+```
+
+Competitors take aliases the same way (`--alias "Obsidian=Obsidian.md"`). After pulling this change, run `npm run db:push` once before `npm run dev` so the database has the new `aliases` columns, and rebuild the background runner with `docker compose up -d --build runner`.
+
 ## Run an experiment on GitHub Actions
 
 No local setup needed. Add `OPENAI_API_KEY`, `PERPLEXITY_API_KEY` and `GEMINI_API_KEY` as repository secrets (Settings → Secrets and variables → Actions), then start the **Visibility run** workflow from the Actions tab, or:
