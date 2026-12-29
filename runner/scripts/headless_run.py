@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 load_dotenv()
 
 from src.engines import ENGINES  # noqa: E402
-from src.runner import execute_run  # noqa: E402
+from src.runner import LAST_RUN_STATS, execute_run  # noqa: E402
 
 
 def _conn():
@@ -153,6 +153,12 @@ def write_outputs(out: Path, label: str, meta: dict, data: dict) -> Path:
         "| --- | --- | --- |",
         *[f"| {x['name']} | {x['mentions']} | {x['percentage']}% |" for x in m["share_of_voice"]],
         "",
+        "### Engine calls",
+        "",
+        "| Engine | OK | Failed | First error |",
+        "| --- | --- | --- | --- |",
+        *[f"| {e} | {v['ok']} | {v['failed']} | {(v['first_error'] or '').replace('|', '/')[:200]} |" for e, v in meta.get("engine_stats", {}).items()],
+        "",
         "### Top cited domains",
         "",
         "| Domain | Citations |",
@@ -193,6 +199,7 @@ def main() -> int:
 
     data = collect(run_id, brand)
     meta = {
+        "engine_stats": dict(LAST_RUN_STATS),
         "run_id": run_id,
         "label": args.label,
         "note": args.note,

@@ -59,7 +59,7 @@ def extract_citations(urls: list[str]) -> list[CitationResult]:
         try:
             parsed = urlparse(url)
             netloc = parsed.netloc or url
-            domain = netloc.lstrip("www.")
+            domain = netloc.removeprefix("www.")
         except Exception:
             domain = url
         results.append(CitationResult(url=url, domain=domain, rank=rank))
