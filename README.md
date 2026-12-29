@@ -24,9 +24,39 @@ Next.js app (TypeScript)
 
 The app never calls AI engines directly. It creates a run record and hands it to the Python runner. The runner queries each engine × N samples per question, extracts brand/competitor mentions and cited URLs, and writes everything to Postgres. The dashboard reads from the same database and computes metrics on-demand, so any run can be re-scored without calling the APIs again.
 
+## Baseline results (Dec 29, 2026)
+
+Demo brand **Notion** against 5 note-taking competitors, 25 buyer questions, 3 engines and 3 samples per question: **225 answers, all successful**. Raw numbers: [`docs/results/baseline-2026-12-29.json`](docs/results/baseline-2026-12-29.json).
+
+| Engine | Answers mentioning Notion |
+| --- | --- |
+| Gemini (gemini-3.5-flash + Google Search) | 89.3% |
+| OpenAI (gpt-5.4-mini + web search) | 72.0% |
+| Perplexity (Agent API, fast) | 60.0% |
+
+| Brand | Share of voice |
+| --- | --- |
+| Obsidian | 36.5% |
+| Notion | 35.9% |
+| Evernote | 14.0% |
+| Logseq | 7.3% |
+| Craft | 4.3% |
+| Roam Research | 1.9% |
+
+**What stood out**
+
+- **The engines disagree.** The same 25 questions put Notion in 89% of Gemini answers but only 60% of Perplexity answers, so "AI visibility" has to be measured per engine.
+- **Obsidian is named first more often than Notion** (98 answers vs 80), even though their overall share of voice is nearly equal.
+- **The biggest competitor was not on the list.** Microsoft OneNote appears in 38% of answers and Apple Notes in 28%; neither was tracked. The competitor list should come from what the engines actually say, not from assumptions.
+- **Notion's own site is almost never cited** (4 of 225 answers). The engines lean on review and listicle sites: zapier.com, pcmag.com and a long tail of small SEO sites. Perplexity cites about 10 sources per answer; OpenAI about 2 and Gemini about 1.
+- **Answers vary between runs.** For 16 of the 75 question-and-engine pairs, Notion appeared in some samples but not others, which is why every question runs 3 times.
+- **Weakest questions for Notion:** daily journaling (1 of 9 answers), markdown support (2 of 9) and offline use (3 of 9).
+
+These are one day's results for one demo brand, not a benchmark.
+
 ## Before-and-after experiment
 
-Results pending. The first real experiment (a baseline run, then a run after a content change) will be published here with its dates, sample sizes and raw numbers.
+Next: change content aimed at one weak area (such as markdown support), re-run the same questions under a new label, and publish the comparison here.
 
 ## What was hard
 

@@ -1,0 +1,123 @@
+{
+  "engine_stats": {
+    "openai": {
+      "ok": 75,
+      "failed": 0,
+      "first_error": null
+    },
+    "perplexity": {
+      "ok": 75,
+      "failed": 0,
+      "first_error": null
+    },
+    "gemini": {
+      "ok": 75,
+      "failed": 0,
+      "first_error": null
+    }
+  },
+  "run_id": 6,
+  "label": "baseline",
+  "note": "",
+  "brand": "Notion",
+  "engines": [
+    "openai",
+    "perplexity",
+    "gemini"
+  ],
+  "samples_per_question": 3,
+  "finished_at": "2026-12-29 18:25 UTC",
+  "status": "done",
+  "mention_rate_by_engine": [
+    {
+      "engine": "gemini",
+      "rate": 0.893,
+      "answers": 75
+    },
+    {
+      "engine": "openai",
+      "rate": 0.72,
+      "answers": 75
+    },
+    {
+      "engine": "perplexity",
+      "rate": 0.6,
+      "answers": 75
+    }
+  ],
+  "share_of_voice": [
+    {
+      "name": "Notion",
+      "mentions": 166,
+      "percentage": 35.9
+    },
+    {
+      "name": "Obsidian",
+      "mentions": 169,
+      "percentage": 36.5
+    },
+    {
+      "name": "Evernote",
+      "mentions": 65,
+      "percentage": 14.0
+    },
+    {
+      "name": "Roam Research",
+      "mentions": 9,
+      "percentage": 1.9
+    },
+    {
+      "name": "Logseq",
+      "mentions": 34,
+      "percentage": 7.3
+    },
+    {
+      "name": "Craft",
+      "mentions": 20,
+      "percentage": 4.3
+    }
+  ],
+  "top_cited_domains": [
+    {
+      "domain": "zapier.com",
+      "count": 37
+    },
+    {
+      "domain": "evernote.com",
+      "count": 32
+    },
+    {
+      "domain": "wplegible.com",
+      "count": 25
+    },
+    {
+      "domain": "pcmag.com",
+      "count": 23
+    },
+    {
+      "domain": "obsidian.md",
+      "count": 22
+    },
+    {
+      "domain": "pocketsquare.io",
+      "count": 21
+    },
+    {
+      "domain": "apps.apple.com",
+      "count": 16
+    },
+    {
+      "domain": "fabric.so",
+      "count": 16
+    },
+    {
+      "domain": "saascritique.com",
+      "count": 15
+    },
+    {
+      "domain": "edutrion.com",
+      "count": 15
+    }
+  ],
+  "total_answers": 225
+}

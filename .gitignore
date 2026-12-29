@@ -40,4 +40,4 @@ drizzle/
 next-env.d.ts
 
 # Experiment output
-results/
+/results/
