@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import type { DashboardData } from '@/lib/types'
 
+const ENGINE_LABELS: Record<string, string> = { openai: 'OpenAI', perplexity: 'Perplexity', gemini: 'Gemini' }
+
 interface Brand { id: number; name: string }
 interface Run { id: number; label: string; createdAt: string | Date }
 
@@ -92,7 +94,7 @@ export default function DashboardView({
                   >
                     {Math.round(m.rate * 100)}%
                   </div>
-                  <div className="text-xs text-gray-500 mt-1 capitalize">{m.engine}</div>
+                  <div className="text-xs text-gray-500 mt-1">{ENGINE_LABELS[m.engine] ?? m.engine}</div>
                 </div>
               ))}
             </div>
