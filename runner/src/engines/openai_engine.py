@@ -6,7 +6,24 @@ from openai import AsyncOpenAI
 
 from .base import BaseEngine, EngineResponse
 
-DEFAULT_MODEL = "gpt-4o-search-preview"
+# gpt-4o-search-preview was shut down on 2026-07-23. Web search now runs through the
+# Responses API with the built-in `web_search` tool on a current model.
+DEFAULT_MODEL = "gpt-5.4-mini"
+
+
+def extract_citations(response) -> list[str]:
+    """Collect url_citation annotations from a Responses API result, in order, without duplicates."""
+    urls: list[str] = []
+    for item in getattr(response, "output", None) or []:
+        if getattr(item, "type", None) != "message":
+            continue
+        for part in getattr(item, "content", None) or []:
+            for ann in getattr(part, "annotations", None) or []:
+                if getattr(ann, "type", None) == "url_citation":
+                    url = getattr(ann, "url", None)
+                    if url and url not in urls:
+                        urls.append(url)
+    return urls
 
 
 class OpenAIEngine(BaseEngine):
@@ -20,26 +37,15 @@ class OpenAIEngine(BaseEngine):
     @traceable(name="openai_query", run_type="llm")
     async def query(self, question: str) -> EngineResponse:
         start = time.monotonic()
-        response = await self._client.chat.completions.create(
+        response = await self._client.responses.create(
             model=self._model,
-            messages=[{"role": "user", "content": question}],
-            max_tokens=1024,
+            input=question,
+            tools=[{"type": "web_search"}],
+            max_output_tokens=1024,
         )
         latency_ms = int((time.monotonic() - start) * 1000)
-
-        answer_text = response.choices[0].message.content or ""
-        citations: list[str] = []
-
-        # Extract URL citations from annotations if present
-        message = response.choices[0].message
-        annotations = getattr(message, "annotations", None) or []
-        for ann in annotations:
-            ann_type = getattr(ann, "type", None)
-            if ann_type == "url_citation":
-                url_citation = getattr(ann, "url_citation", None)
-                if url_citation:
-                    url = getattr(url_citation, "url", None)
-                    if url:
-                        citations.append(url)
-
-        return EngineResponse(answer_text=answer_text, citations=citations, latency_ms=latency_ms)
+        return EngineResponse(
+            answer_text=response.output_text or "",
+            citations=extract_citations(response),
+            latency_ms=latency_ms,
+        )

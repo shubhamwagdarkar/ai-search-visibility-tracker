@@ -4,6 +4,8 @@ node_modules
 results
 **/__pycache__
 **/.pytest_cache
-.env
-runner/.env
 *.tsbuildinfo
+# Never copy any env file (keys, backups) into the image
+**/.env*
+!**/.env.example
+*.bak

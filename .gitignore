@@ -12,6 +12,10 @@ out/
 .env.local
 .env.*.local
 runner/.env
+# Any other env variant or backup (keeps real keys out of git)
+**/.env*
+!**/.env.example
+*.bak
 
 # Python
 __pycache__/

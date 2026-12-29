@@ -40,8 +40,8 @@ Brands have invested heavily in SEO to influence Google rankings. AI search engi
 - 20–30 buyer questions, tagged by intent (recommendation, comparison, how-to)
 
 ### Engines
-- OpenAI (`gpt-4o-search-preview`) — web search enabled
-- Perplexity (`sonar`) — citations returned natively
+- OpenAI (`gpt-5.4-mini` via the Responses API) — `web_search` tool
+- Perplexity (Agent API, `effort: fast`) — `web_search` tool, search results returned with the answer
 - Gemini (`gemini-2.0-flash`) — Google Search grounding
 
 ### Sampling
