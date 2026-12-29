@@ -83,6 +83,18 @@ Open [http://localhost:3000](http://localhost:3000)
 
 After each run, the runner terminal prints a line per engine with how many calls succeeded and failed. A run where every call fails is marked `error` instead of `done`; check API keys, credit and model names.
 
+## Run an experiment locally with Docker
+
+Keys stay on your machine: they are read from `runner/.env`, which git ignores.
+
+```bash
+cp runner/.env.example runner/.env      # then put your three API keys in it
+docker compose run --rm experiment --label smoke-test --samples 1
+docker compose run --rm experiment --label baseline --samples 3
+```
+
+Results (metrics JSON, every raw answer as CSV, and a summary table) land in `./results`. Postgres keeps every run in a local Docker volume and listens on `127.0.0.1:5432`, so the dashboard can show them: set `DATABASE_URL=postgresql://tracker:tracker@localhost:5432/ai_visibility` in `.env` and run `npm run dev`.
+
 ## Run an experiment on GitHub Actions
 
 No local setup needed. Add `OPENAI_API_KEY`, `PERPLEXITY_API_KEY` and `GEMINI_API_KEY` as repository secrets (Settings → Secrets and variables → Actions), then start the **Visibility run** workflow from the Actions tab, or:
